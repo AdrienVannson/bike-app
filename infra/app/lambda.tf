@@ -50,6 +50,25 @@ data "aws_iam_policy_document" "api_db" {
   }
 }
 
+# Static maps (ride images). Not available in every region, so they are
+# requested from a fixed one.
+locals {
+  map_region = "eu-central-1"
+}
+
+data "aws_iam_policy_document" "api_maps" {
+  statement {
+    actions   = ["geo-maps:GetStaticMap"]
+    resources = ["arn:aws:geo-maps:${local.map_region}::provider/default"]
+  }
+}
+
+resource "aws_iam_role_policy" "api_maps" {
+  name   = "maps"
+  role   = aws_iam_role.api.id
+  policy = data.aws_iam_policy_document.api_maps.json
+}
+
 resource "aws_iam_role_policy" "api_db" {
   name   = "database"
   role   = aws_iam_role.api.id
@@ -79,6 +98,7 @@ resource "aws_lambda_function" "api" {
       DB_CLUSTER_ARN = aws_rds_cluster.db.arn
       DB_SECRET_ARN  = aws_rds_cluster.db.master_user_secret[0].secret_arn
       DB_NAME        = aws_rds_cluster.db.database_name
+      MAP_REGION     = local.map_region
     }
   }
 
@@ -86,6 +106,7 @@ resource "aws_lambda_function" "api" {
     aws_cloudwatch_log_group.api,
     aws_iam_role_policy_attachment.api_logs,
     aws_iam_role_policy.api_db,
+    aws_iam_role_policy.api_maps,
     aws_rds_cluster_instance.db,
   ]
 }

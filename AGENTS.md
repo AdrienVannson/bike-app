@@ -18,6 +18,7 @@ has differences with real AWS. Everything is tested against a real AWS instance.
 The environments are:
 
 - `dev` for development, tests, experiments, etc. THIS IS THE ONLY ENVIRONMENT
-  AGENTS CAN USE.
+  AGENTS CAN USE. Applying Terraform changes (in the tf files, normal code is fine) 
+  required human validation.
 - `test` for CI tests.
 - `prod`
