@@ -8,6 +8,7 @@
   "license": "ISC",
   "scripts": {
     "build": "pnpm -r build",
+    "check": "pnpm fmt-check && pnpm lint && pnpm typecheck && pnpm tf:validate",
     "aws:login": "aws sso login --sso-session cycling",
     "web:dev": "pnpm --filter @bike/web dev",
     "db:dev:sql": "env AWS_PROFILE=cycling-dev node db/scripts/sql.ts --env dev",
