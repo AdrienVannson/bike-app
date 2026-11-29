@@ -2,7 +2,9 @@ import { DatabaseResumingException } from "@aws-sdk/client-rds-data";
 import { handle } from "@hono/aws-lambda";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
-import { getRide, getRideTrack, rideParam } from "./rides.ts";
+import { HTTPException } from "hono/http-exception";
+import { retryLater } from "./http-errors.ts";
+import { getRide, getRideImage, getRideTrack, rideParam } from "./rides.ts";
 
 const app = new Hono();
 
@@ -15,13 +17,16 @@ const validateRideParam = zValidator("param", rideParam, (result, c) => {
 
 app.get("/rides/:id", validateRideParam, getRide);
 app.get("/rides/:id/track", validateRideParam, getRideTrack);
+app.get("/rides/:id/image", validateRideParam, getRideImage);
 
 app.notFound((c) => c.json({ message: "Not found" }, 404));
 
 app.onError((error, c) => {
+  if (error instanceof HTTPException) {
+    return error.getResponse();
+  }
   if (error instanceof DatabaseResumingException) {
-    c.header("retry-after", "30");
-    return c.json({ message: "Database is starting, try again" }, 503);
+    return retryLater("Database is starting, try again", 30, error).getResponse();
   }
   console.error(error);
   return c.json({ message: "Internal server error" }, 500);
