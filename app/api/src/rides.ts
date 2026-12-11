@@ -2,7 +2,7 @@ import type { Context } from "hono";
 import { z } from "zod";
 import { query } from "./db.ts";
 import { notFound } from "./http-errors.ts";
-import { type LineString, renderTrackMap } from "./map.ts";
+import { type MultiLineString, renderTrackMap } from "./map.ts";
 
 export const rideParam = z.object({
   id: z.string().regex(/^\d+$/).transform(Number).pipe(z.int()),
@@ -46,7 +46,7 @@ type TrackRow = {
  *
  * TODO: use the real track, not the DB simplified one
  */
-async function loadTrack(id: number): Promise<LineString> {
+async function loadTrack(id: number): Promise<MultiLineString> {
   const [row] = await query<TrackRow>(
     `SELECT ST_AsGeoJSON(simplified_track, 6) AS track FROM rides WHERE id = :id`,
     { id: { longValue: id } },
@@ -57,13 +57,18 @@ async function loadTrack(id: number): Promise<LineString> {
   if (row.track === null) {
     throw notFound("Ride has no track");
   }
-  return JSON.parse(row.track) as LineString;
+  const track = JSON.parse(row.track) as MultiLineString;
+  if (track.coordinates.every((line) => line.length === 0)) {
+    throw notFound("Ride has no track");
+  }
+  return track;
 }
 
 /**
  * GET /rides/:id/track
  *
- * The ride's track, as a GeoJSON LineString.
+ * The ride's track, as a GeoJSON MultiLineString (one line per
+ * uninterrupted segment).
  */
 export async function getRideTrack(c: RideContext<"/rides/:id/track">) {
   const { id } = c.req.valid("param");
