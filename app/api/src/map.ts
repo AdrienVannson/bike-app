@@ -8,9 +8,10 @@ import { GeoMapsClient, GetStaticMapCommand } from "@aws-sdk/client-geo-maps";
 
 const client = new GeoMapsClient({ region: process.env.MAP_REGION });
 
-export type LineString = {
-  type: "LineString";
-  coordinates: [longitude: number, latitude: number][];
+export type MultiLineString = {
+  type: "MultiLineString";
+  // One line per uninterrupted segment; a pause is the gap between two lines.
+  coordinates: [longitude: number, latitude: number][][];
 };
 
 export type MapImage = {
@@ -24,8 +25,8 @@ const HEIGHT = 350;
 // GetStaticMap rejects `geojson-overlay` values longer than this.
 const MAX_OVERLAY_LENGTH = 4200;
 
-/** Renders `track` as a line on a minimal light map. */
-export async function renderTrackMap(track: LineString): Promise<MapImage> {
+/** Renders `track` as lines on a minimal light map. */
+export async function renderTrackMap(track: MultiLineString): Promise<MapImage> {
   const { Blob, ContentType } = await client.send(
     new GetStaticMapCommand({
       FileName: "map@2x", // high-DPI rendering
@@ -45,31 +46,40 @@ export async function renderTrackMap(track: LineString): Promise<MapImage> {
   return { body: new Uint8Array(Blob), contentType: ContentType };
 }
 
-// Builds the GeoJSON overlay, thinning the track until it fits the overlay
+// Builds the GeoJSON overlay, thinning every line until it fits the overlay
 // length limit.
-//
-// TODO: improve / remove
-function fitOverlay(track: LineString): string {
+function fitOverlay(track: MultiLineString): string {
   // 5 decimals is ~1 m, far below one pixel at the zoom levels of a ride.
-  const coordinates = track.coordinates.map(
-    ([lon, lat]) => [round5(lon), round5(lat)] as [number, number],
+  let lines = track.coordinates.map((line) =>
+    line.map(([lon, lat]) => [round5(lon), round5(lat)] as [number, number]),
   );
 
-  for (let step = 1; ; step++) {
-    const overlay = toOverlay(keepEvery(coordinates, step));
-    if (overlay.length <= MAX_OVERLAY_LENGTH || step >= coordinates.length) {
+  // Each line keeps at least its endpoints, so with many pauses (~100) even
+  // those may not fit. Draw the track as a single line then.
+  const endpointsOnly = toOverlay(lines.map((line) => keepEvery(line, line.length)));
+  if (endpointsOnly.length > MAX_OVERLAY_LENGTH) {
+    lines = [lines.flat()];
+  }
+
+  const longest = Math.max(...lines.map((line) => line.length));
+  for (let step = 1; ; step *= 2) {
+    const overlay = toOverlay(lines.map((line) => keepEvery(line, step)));
+    if (overlay.length <= MAX_OVERLAY_LENGTH || step >= longest) {
       return overlay;
     }
   }
 }
 
-function toOverlay(coordinates: [number, number][]): string {
+// A single MultiLineString feature: GetStaticMap draws each line without
+// connecting it to the next, so pauses show as gaps on the map. (Not in the
+// docs' list of supported geometries, but it works.)
+function toOverlay(lines: [number, number][][]): string {
   return JSON.stringify({
     type: "FeatureCollection",
     features: [
       {
         type: "Feature",
-        geometry: { type: "LineString", coordinates },
+        geometry: { type: "MultiLineString", coordinates: lines },
         properties: {
           color: "#e4572e",
           width: 4,
