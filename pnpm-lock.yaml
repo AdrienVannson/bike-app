@@ -249,6 +249,9 @@ importers:
         specifier: ^1.4.0
         version: 1.4.0
     devDependencies:
+      '@tsconfig/node26':
+        specifier: ^26.0.2
+        version: 26.0.2
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
