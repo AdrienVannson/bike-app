@@ -5,11 +5,11 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { retryLater } from "./http-errors.ts";
-import { getRide, getRideImage, getRideTrack, rideParamsSchema } from "./rides.ts";
+import { getRide, getRideImage, getRideTrack, rideParam } from "./rides.ts";
 
 const app = new Hono();
 
-const validateRideParam = zValidator("param", rideParamsSchema, (result, c) => {
+const validateRideParam = zValidator("param", rideParam, (result, c) => {
   if (!result.success) {
     return c.json({ message: "Invalid id" } satisfies ApiError, 400);
   }

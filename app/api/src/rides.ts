@@ -5,8 +5,7 @@ import { query } from "./db.ts";
 import { notFound } from "./http-errors.ts";
 import { renderTrackMap } from "./map.ts";
 
-/** Path params of the /rides/:id routes. */
-export const rideParamsSchema = z.object({
+export const rideParam = z.object({
   id: z.string().regex(/^\d+$/).transform(Number).pipe(z.int()),
 });
 
@@ -14,8 +13,8 @@ type RideContext<Path extends string> = Context<
   object,
   Path,
   {
-    in: { param: z.input<typeof rideParamsSchema> };
-    out: { param: z.output<typeof rideParamsSchema> };
+    in: { param: z.input<typeof rideParam> };
+    out: { param: z.output<typeof rideParam> };
   }
 >;
 
