@@ -1,0 +1,24 @@
+{
+  // Shared by every package. Path-relative options (include, paths, tsBuildInfoFile)
+  // are resolved relative to the file defining them, so they stay in each package.
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noUncheckedSideEffectImports": true
+  }
+}
