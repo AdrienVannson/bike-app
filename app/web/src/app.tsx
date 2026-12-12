@@ -1,55 +1,43 @@
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { useQueries } from "@tanstack/react-query";
+import { RideCard } from "@/components/ride-card";
+import { rideQuery } from "@/lib/api";
+
+// TODO: list the user's rides once the API can.
+const RIDE_IDS = [1, 2];
 
 function App() {
   return (
-    <main>
-      <h1>Hello!</h1>
-
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>Login to your account</CardTitle>
-          <CardDescription>Enter your email below to login to your account</CardDescription>
-          <CardAction>
-            <Button variant="link">Sign Up</Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          <form>
-            <div className="flex flex-col gap-6">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="m@example.com" required />
-              </div>
-              <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
-                </div>
-                <Input id="password" type="password" required />
-              </div>
-            </div>
-          </form>
-        </CardContent>
-        <CardFooter className="flex-col gap-2">
-          <Button type="submit" className="w-full">
-            Login
-          </Button>
-          <Button variant="outline" className="w-full">
-            Login with Google
-          </Button>
-        </CardFooter>
-      </Card>
+    <main className="mx-auto max-w-4xl p-4 sm:p-8">
+      <h1 className="mb-6 font-heading text-2xl font-semibold">Rides</h1>
+      <RideList />
     </main>
+  );
+}
+
+function RideList() {
+  const rides = useQueries({
+    queries: RIDE_IDS.map(rideQuery),
+    combine: (results) => ({
+      data: results.flatMap((result) => (result.data ? [result.data] : [])),
+      isPending: results.some((result) => result.isPending),
+      error: results.find((result) => result.error)?.error ?? null,
+    }),
+  });
+
+  if (rides.error) {
+    return (
+      <p className="text-sm text-destructive">Could not load the rides. {rides.error.message}</p>
+    );
+  }
+  if (rides.isPending) {
+    return <p className="text-sm text-muted-foreground">Loading…</p>;
+  }
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {rides.data.map((ride) => (
+        <RideCard key={ride.id} ride={ride} />
+      ))}
+    </div>
   );
 }
 
