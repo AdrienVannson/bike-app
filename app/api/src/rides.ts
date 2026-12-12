@@ -1,17 +1,17 @@
+import type { Ride, RideTrack, rideParamsSchema } from "@bike/shared";
 import type { Context } from "hono";
-import { z } from "zod";
+import type { z } from "zod";
 import { query } from "./db.ts";
 import { notFound } from "./http-errors.ts";
-import { type MultiLineString, renderTrackMap } from "./map.ts";
-
-export const rideParam = z.object({
-  id: z.string().regex(/^\d+$/).transform(Number).pipe(z.int()),
-});
+import { renderTrackMap } from "./map.ts";
 
 type RideContext<Path extends string> = Context<
   object,
   Path,
-  { in: { param: z.input<typeof rideParam> }; out: { param: z.output<typeof rideParam> } }
+  {
+    in: { param: z.input<typeof rideParamsSchema> };
+    out: { param: z.output<typeof rideParamsSchema> };
+  }
 >;
 
 type RideRow = {
@@ -34,7 +34,7 @@ export async function getRide(c: RideContext<"/rides/:id">) {
     id: row.id,
     userId: row.user_id,
     distance: row.distance,
-  });
+  } satisfies Ride);
 }
 
 type TrackRow = {
@@ -46,7 +46,7 @@ type TrackRow = {
  *
  * TODO: use the real track, not the DB simplified one
  */
-async function loadTrack(id: number): Promise<MultiLineString> {
+async function loadTrack(id: number): Promise<RideTrack> {
   const [row] = await query<TrackRow>(
     `SELECT ST_AsGeoJSON(simplified_track, 6) AS track FROM rides WHERE id = :id`,
     { id: { longValue: id } },
@@ -57,7 +57,7 @@ async function loadTrack(id: number): Promise<MultiLineString> {
   if (row.track === null) {
     throw notFound("Ride has no track");
   }
-  const track = JSON.parse(row.track) as MultiLineString;
+  const track = JSON.parse(row.track) as RideTrack;
   if (track.coordinates.every((line) => line.length === 0)) {
     throw notFound("Ride has no track");
   }

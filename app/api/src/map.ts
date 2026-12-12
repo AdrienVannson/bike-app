@@ -5,14 +5,9 @@
 // MAP_REGION rather than the Lambda's own region.
 
 import { GeoMapsClient, GetStaticMapCommand } from "@aws-sdk/client-geo-maps";
+import type { RideTrack } from "@bike/shared";
 
 const client = new GeoMapsClient({ region: process.env.MAP_REGION });
-
-export type MultiLineString = {
-  type: "MultiLineString";
-  // One line per uninterrupted segment; a pause is the gap between two lines.
-  coordinates: [longitude: number, latitude: number][][];
-};
 
 export type MapImage = {
   body: Uint8Array<ArrayBuffer>;
@@ -26,7 +21,7 @@ const HEIGHT = 350;
 const MAX_OVERLAY_LENGTH = 4200;
 
 /** Renders `track` as lines on a minimal light map. */
-export async function renderTrackMap(track: MultiLineString): Promise<MapImage> {
+export async function renderTrackMap(track: RideTrack): Promise<MapImage> {
   const { Blob, ContentType } = await client.send(
     new GetStaticMapCommand({
       FileName: "map@2x", // high-DPI rendering
@@ -48,7 +43,7 @@ export async function renderTrackMap(track: MultiLineString): Promise<MapImage> 
 
 // Builds the GeoJSON overlay, thinning every line until it fits the overlay
 // length limit.
-function fitOverlay(track: MultiLineString): string {
+function fitOverlay(track: RideTrack): string {
   // 5 decimals is ~1 m, far below one pixel at the zoom levels of a ride.
   let lines = track.coordinates.map((line) =>
     line.map(([lon, lat]) => [round5(lon), round5(lat)] as [number, number]),
