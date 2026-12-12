@@ -1,20 +1,4 @@
 {
-  "extends": "@tsconfig/node26/tsconfig.json",
-  "compilerOptions": {
-    "noEmit": true,
-
-    "module": "preserve",
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
-    "erasableSyntaxOnly": true,
-    "isolatedModules": true,
-    "moduleDetection": "force",
-
-    "strict": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
-    "noImplicitOverride": true
-  },
+  "extends": ["@tsconfig/node26/tsconfig.json", "../../tsconfig.base.json"],
   "include": ["src/**/*.ts"]
 }
