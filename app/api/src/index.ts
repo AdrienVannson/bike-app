@@ -1,11 +1,11 @@
 import { DatabaseResumingException } from "@aws-sdk/client-rds-data";
-import { type ApiError, rideParamsSchema } from "@bike/shared";
+import type { ApiError } from "@bike/shared";
 import { handle } from "@hono/aws-lambda";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { retryLater } from "./http-errors.ts";
-import { getRide, getRideImage, getRideTrack } from "./rides.ts";
+import { getRide, getRideImage, getRideTrack, rideParamsSchema } from "./rides.ts";
 
 const app = new Hono();
 

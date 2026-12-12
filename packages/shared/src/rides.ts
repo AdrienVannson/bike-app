@@ -1,11 +1,5 @@
 import { z } from "zod";
 
-/** Path params of the /rides/:id routes. */
-export const rideParamsSchema = z.object({
-  id: z.string().regex(/^\d+$/).transform(Number).pipe(z.int()),
-});
-export type RideParams = z.input<typeof rideParamsSchema>;
-
 /** GET /rides/:id response. */
 export const rideSchema = z.object({
   id: z.int(),

@@ -1,9 +1,14 @@
-import type { Ride, RideTrack, rideParamsSchema } from "@bike/shared";
+import type { Ride, RideTrack } from "@bike/shared";
 import type { Context } from "hono";
-import type { z } from "zod";
+import { z } from "zod";
 import { query } from "./db.ts";
 import { notFound } from "./http-errors.ts";
 import { renderTrackMap } from "./map.ts";
+
+/** Path params of the /rides/:id routes. */
+export const rideParamsSchema = z.object({
+  id: z.string().regex(/^\d+$/).transform(Number).pipe(z.int()),
+});
 
 type RideContext<Path extends string> = Context<
   object,
