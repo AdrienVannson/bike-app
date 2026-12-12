@@ -1,5 +1,4 @@
-// API types shared by the API and its clients: requests and responses, as zod
-// schemas (with their inferred types).
+// API types shared by the API and its clients, as zod schemas.
 
 export * from "./errors.ts";
 export * from "./rides.ts";
