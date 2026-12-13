@@ -21,6 +21,7 @@
     "rules": {
       "preset": "recommended",
       "style": {
+        "noNestedTernary": "error",
         "useFilenamingConvention": {
           "level": "error",
           "options": {
