@@ -16,6 +16,9 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       // Serve the api under /api
+      // TODO: without API_PROXY_TARGET, /api/* gets index.html back (SPA
+      // fallback) and the app fails with a JSON parse error: warn or fail when
+      // it is missing. Also, nothing serves /api in deployed builds yet.
       proxy: API_PROXY_TARGET
         ? {
             "/api": {

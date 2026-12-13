@@ -33,6 +33,9 @@ export function RideCard({ ride }: { ride: Ride }) {
 
 function MapPreview({ rideId }: { rideId: number }) {
   // The API answers 404 for rides without a track.
+  // TODO: any error (503 while the DB resumes, 500, network) also ends up as
+  // "No map", with no retry. Remove this check once the API returns a boolean
+  // saying whether the ride has a map, and only render the image when it does.
   const [failed, setFailed] = useState(false);
 
   return (
