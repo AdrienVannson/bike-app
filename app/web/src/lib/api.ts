@@ -14,13 +14,26 @@ export class HttpError extends Error {
   }
 }
 
+/** The request didn't complete: offline, DNS failure, connection refused or reset… */
+export class NetworkError extends Error {
+  constructor(method: string, path: string, cause: unknown) {
+    super(`${method} ${path} failed: network error`, { cause });
+  }
+}
+
 async function fetchJson(path: string, signal: AbortSignal): Promise<unknown> {
-  const response = await fetch(`${API_URL}${path}`, { signal });
+  // fetch and body reads reject with a TypeError on network failure. Other
+  // errors (AbortError, SyntaxError for invalid JSON) are rethrown unchanged.
+  const wrapNetworkError = (error: unknown): never => {
+    throw error instanceof TypeError ? new NetworkError("GET", path, error) : error;
+  };
+
+  const response = await fetch(`${API_URL}${path}`, { signal }).catch(wrapNetworkError);
   if (!response.ok) {
     const body = apiErrorSchema.safeParse(await response.json().catch(() => null));
     throw new HttpError("GET", path, response.status, body.data?.message);
   }
-  return response.json();
+  return response.json().catch(wrapNetworkError);
 }
 
 async function fetchRide(id: number, signal: AbortSignal): Promise<Ride> {
