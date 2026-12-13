@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { ApiError } from "@/lib/api";
+import { HttpError } from "@/lib/api";
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -7,7 +7,7 @@ export const queryClient = new QueryClient({
       // Retry network errors and 5xx (e.g. 503 while the database resumes),
       // but not 4xx: retrying a 404 won't help.
       retry: (failureCount, error) =>
-        failureCount < 3 && !(error instanceof ApiError && error.status < 500),
+        failureCount < 3 && !(error instanceof HttpError && error.status < 500),
     },
   },
 });
