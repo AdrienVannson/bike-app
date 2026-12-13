@@ -106,7 +106,8 @@ jobs:
           allowed-account-ids: "125035824962"
       - run: pnpm tf:test init -input=false -lockfile=readonly
       - run: pnpm deploy:test -input=false -auto-approve -lock-timeout=5m
-      - run: echo "url=$(pnpm -s tf:test output -raw endpoint_url)" >> "$GITHUB_OUTPUT"
+      - id: endpoint
+        run: echo "url=$(pnpm -s tf:test output -raw endpoint_url)" >> "$GITHUB_OUTPUT"
       # TODO: once prod is used, run migration scripts instead of recreating the
       # database, so that migrations are tested before they reach prod.
       - run: pnpm db:test:reset --yes
