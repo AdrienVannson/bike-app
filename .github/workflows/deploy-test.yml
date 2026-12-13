@@ -9,7 +9,15 @@ permissions:
   contents: read
 
 jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  typecheck:
+    uses: ./.github/workflows/typecheck.yml
+
   deploy-test:
+    # Don't deploy code that doesn't build or typecheck.
+    needs: [build, typecheck]
     # This runs the code with admin access to the test account: limited to people
     # with write access to the repo.
     if: >-

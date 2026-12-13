@@ -1,9 +1,8 @@
 name: Build
 
+# Called by the "Deploy and test" workflow, which only deploys if this passes.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_call:
 
 permissions:
   contents: read
