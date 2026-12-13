@@ -67,8 +67,8 @@ jobs:
       - run: pnpm tf:validate
 
   deploy-test:
-    # Don't deploy code that doesn't build or typecheck.
-    needs: [build, typecheck]
+    # Only deploy code that passes all the other checks.
+    needs: [build, typecheck, lint, format, terraform]
     # This runs the code with admin access to the test account: limited to people
     # with write access to the repo.
     if: >-
