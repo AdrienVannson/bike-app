@@ -22,15 +22,34 @@ AND (
     generate_series(1, ST_NumGeometries (track)) AS i
 );
 
+-- Where a ride was imported from.
+CREATE TYPE ride_source AS ENUM('garmin', 'strava');
+
 CREATE TABLE rides (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id bigint NOT NULL,
-  started_at timestamptz NOT NULL,
+  source ride_source NOT NULL,
+  -- When the ride was added to the database.
+  created_at timestamptz NOT NULL DEFAULT now(),
+  name text NOT NULL,
+  start_time timestamptz NOT NULL,
+  end_time timestamptz NOT NULL CHECK (end_time >= start_time),
+  -- Seconds spent moving, at most the elapsed time (end_time - start_time).
+  moving_time double precision NOT NULL CHECK (
+    moving_time >= 0
+    AND moving_time <= extract(
+      epoch
+      FROM
+        end_time - start_time
+    )
+  ),
   distance double precision NOT NULL CHECK (distance >= 0), -- meters
+  -- Meters. NULL if unknown (e.g. no altitude data).
+  elevation_gain double precision CHECK (elevation_gain >= 0),
   -- MultiLineString: one line per uninterrupted segment, pause between lines.
   -- NULL if the ride has no track. Each segment should have at least two points
   simplified_track geometry (MultiLineString, 4326) CONSTRAINT rides_simplified_track_check CHECK (is_valid_track (simplified_track)) -- TODO: give precise limit of nb of points
 );
 
 -- A user's rides, most recent first.
-CREATE INDEX rides_user_id_started_at_idx ON rides (user_id, started_at DESC);
+CREATE INDEX rides_user_id_start_time_idx ON rides (user_id, start_time DESC);

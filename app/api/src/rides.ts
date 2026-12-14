@@ -1,4 +1,4 @@
-import type { Ride, RideTrack } from "@bike/shared";
+import { type RideSource, type RideTrack, rideSchema } from "@bike/shared";
 import type { Context } from "hono";
 import { z } from "zod";
 import { query } from "./db.ts";
@@ -21,28 +21,57 @@ type RideContext<Path extends string> = Context<
 type RideRow = {
   id: number;
   user_id: number;
+  source: RideSource;
+  name: string;
+  start_time: string;
+  end_time: string;
+  moving_time: number;
   distance: number;
+  elevation_gain: number | null;
   has_track: boolean;
 };
+
+/** SQL formatting a timestamptz column as ISO 8601 in UTC, e.g. "2026-10-04T06:30:00Z". */
+function isoUtc(column: string): string {
+  return `to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')`;
+}
 
 /** GET /rides/:id */
 export async function getRide(c: RideContext<"/rides/:id">) {
   const { id } = c.req.valid("param");
 
   const [row] = await query<RideRow>(
-    `SELECT id, user_id, distance, simplified_track IS NOT NULL AS has_track
+    `SELECT
+       id,
+       user_id,
+       source::text AS source,
+       name,
+       ${isoUtc("start_time")} AS start_time,
+       ${isoUtc("end_time")} AS end_time,
+       moving_time,
+       distance,
+       elevation_gain,
+       simplified_track IS NOT NULL AS has_track
      FROM rides WHERE id = :id`,
     { id: { longValue: id } },
   );
   if (!row) {
     throw notFound("Ride not found");
   }
-  return c.json({
-    id: row.id,
-    userId: row.user_id,
-    distance: row.distance,
-    hasTrack: row.has_track,
-  } satisfies Ride);
+  return c.json(
+    rideSchema.encode({
+      id: row.id,
+      userId: row.user_id,
+      source: row.source,
+      name: row.name,
+      startTime: new Date(row.start_time),
+      endTime: new Date(row.end_time),
+      movingTime: row.moving_time,
+      distance: row.distance,
+      elevationGain: row.elevation_gain,
+      hasTrack: row.has_track,
+    }),
+  );
 }
 
 type TrackRow = {
