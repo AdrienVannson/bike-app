@@ -2,6 +2,7 @@ import type { Ride } from "@bike/shared";
 import { MapIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { rideImageUrl } from "@/lib/api";
+import { formatDuration } from "@/lib/format";
 
 const kmFormat = new Intl.NumberFormat(undefined, {
   style: "unit",
@@ -22,14 +23,6 @@ const startTimeFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: "full",
   timeStyle: "short",
 });
-
-/** A duration in seconds, as e.g. "1h 38m" or "42m". */
-function formatDuration(seconds: number): string {
-  const totalMinutes = Math.round(seconds / 60);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  return hours > 0 ? `${hours}h ${minutes.toString().padStart(2, "0")}m` : `${minutes}m`;
-}
 
 export function RideCard({ ride }: { ride: Ride }) {
   return (
