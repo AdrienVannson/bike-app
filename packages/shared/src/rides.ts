@@ -6,6 +6,8 @@ export const rideSchema = z.object({
   userId: z.int(),
   /** Meters. */
   distance: z.number().nonnegative(),
+  /** Whether the ride has a track. */
+  hasTrack: z.boolean(),
 });
 export type Ride = z.infer<typeof rideSchema>;
 

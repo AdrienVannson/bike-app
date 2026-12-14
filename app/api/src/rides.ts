@@ -22,15 +22,18 @@ type RideRow = {
   id: number;
   user_id: number;
   distance: number;
+  has_track: boolean;
 };
 
 /** GET /rides/:id */
 export async function getRide(c: RideContext<"/rides/:id">) {
   const { id } = c.req.valid("param");
 
-  const [row] = await query<RideRow>(`SELECT id, user_id, distance FROM rides WHERE id = :id`, {
-    id: { longValue: id },
-  });
+  const [row] = await query<RideRow>(
+    `SELECT id, user_id, distance, simplified_track IS NOT NULL AS has_track
+     FROM rides WHERE id = :id`,
+    { id: { longValue: id } },
+  );
   if (!row) {
     throw notFound("Ride not found");
   }
@@ -38,6 +41,7 @@ export async function getRide(c: RideContext<"/rides/:id">) {
     id: row.id,
     userId: row.user_id,
     distance: row.distance,
+    hasTrack: row.has_track,
   } satisfies Ride);
 }
 
