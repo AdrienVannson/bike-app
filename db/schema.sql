@@ -12,13 +12,24 @@ GRANT USAGE ON SCHEMA public TO PUBLIC;
 
 CREATE EXTENSION postgis;
 
+-- Whether a track has at least one line, and at least two points in every line.
+-- TODO: test that invalid tracks are rejected.
+CREATE FUNCTION is_valid_track (track geometry) RETURNS boolean IMMUTABLE STRICT PARALLEL SAFE RETURN ST_NumGeometries (track) >= 1
+AND (
+  SELECT
+    min(ST_NPoints (ST_GeometryN (track, i))) >= 2
+  FROM
+    generate_series(1, ST_NumGeometries (track)) AS i
+);
+
 CREATE TABLE rides (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id bigint NOT NULL,
   started_at timestamptz NOT NULL,
   distance double precision NOT NULL CHECK (distance >= 0), -- meters
   -- MultiLineString: one line per uninterrupted segment, pause between lines.
-  simplified_track geometry (MultiLineString, 4326) -- TODO: give precise limit of nb of points
+  -- NULL if the ride has no track. Each segment should have at least two points
+  simplified_track geometry (MultiLineString, 4326) CONSTRAINT rides_simplified_track_check CHECK (is_valid_track (simplified_track)) -- TODO: give precise limit of nb of points
 );
 
 -- A user's rides, most recent first.

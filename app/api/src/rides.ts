@@ -58,14 +58,11 @@ async function loadTrack(id: number): Promise<RideTrack> {
   if (!row) {
     throw notFound("Ride not found");
   }
+  // The database ensures that a track is either NULL or not empty.
   if (row.track === null) {
     throw notFound("Ride has no track");
   }
-  const track = JSON.parse(row.track) as RideTrack;
-  if (track.coordinates.every((line) => line.length === 0)) {
-    throw notFound("Ride has no track");
-  }
-  return track;
+  return JSON.parse(row.track) as RideTrack;
 }
 
 /**

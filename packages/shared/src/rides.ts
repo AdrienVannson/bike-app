@@ -15,7 +15,10 @@ export type Ride = z.infer<typeof rideSchema>;
  */
 export const rideTrackSchema = z.object({
   type: z.literal("MultiLineString"),
-  /** [longitude, latitude] points. */
-  coordinates: z.array(z.array(z.tuple([z.number(), z.number()]))),
+  /**
+   * [longitude, latitude] points. At least one line, and at least two points
+   * per line (as enforced by the database).
+   */
+  coordinates: z.array(z.array(z.tuple([z.number(), z.number()])).min(2)).min(1),
 });
 export type RideTrack = z.infer<typeof rideTrackSchema>;
