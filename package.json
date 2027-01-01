@@ -55,7 +55,7 @@
   "packageManager": "pnpm@12.15.0",
   "type": "module",
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "sql-formatter": "15.10.0"
+    "@biomejs/biome": "2.6.12",
+    "sql-formatter": "15.10.1"
   }
 }
